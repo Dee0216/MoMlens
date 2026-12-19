@@ -1,0 +1,77 @@
+{% extends "minutes/base.html" %}
+{% load minutes_extras %}
+{% block title %}{% if query %}{{ query }} – {% endif %}MoMLens{% endblock %}
+
+{% block content %}
+<form class="finder" method="get" action="{% url 'minutes:search' %}" role="search">
+  <label class="visually-hidden" for="q">Search minutes</label>
+  <div class="finder-row">
+    <input id="q" name="q" type="search" value="{{ query }}" placeholder="What was discussed or decided?" autocomplete="off"{% if not query %} autofocus{% endif %}>
+    <button type="submit">Search</button>
+  </div>
+  <div class="finder-scope">
+    <label for="meeting">Meeting</label>
+    <select id="meeting" name="meeting">
+      <option value="">All meetings</option>
+      {% for meeting in meetings %}
+      <option value="{{ meeting.pk }}"{% if meeting == selected %} selected{% endif %}>{{ meeting.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</form>
+
+{% if not meetings %}
+  <p class="empty">No minutes have been uploaded yet. <a href="{% url 'minutes:upload' %}">Upload a PDF</a> to start searching.</p>
+{% elif error %}
+  <p class="message message-error">{{ error }}</p>
+{% elif query %}
+  {% if groups %}
+    <p class="summary">
+      {{ passages }} passage{{ passages|pluralize }} in
+      {% if only %}one document{% else %}{{ groups|length }} documents{% endif %}
+      · {% if selected %}{{ selected.name }}{% else %}all meetings{% endif %}
+    </p>
+
+    {% if only %}
+      <section class="doc">
+        <header class="doc-head">
+          <h2><a href="{% url 'minutes:file' only.document.pk %}" target="_blank" rel="noopener">{{ only.document.title }}</a></h2>
+          <p class="meta">{{ only.document.meeting.name }}</p>
+        </header>
+        {% for sheet in only.hits %}
+        <article class="hit">
+          <h3>Page {{ sheet.hit.page }}</h3>
+          {% if sheet.layout %}
+            {% include "minutes/_sheet.html" with document=only.document number=sheet.hit.page layout=sheet.layout %}
+          {% else %}
+            <p class="excerpt">{% excerpt sheet.hit.text query %}</p>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </section>
+    {% else %}
+      {% for group in groups %}
+      <section class="doc">
+        <header class="doc-head">
+          <h2>{{ group.document.title }}</h2>
+          <p class="meta">{{ group.document.meeting.name }}</p>
+        </header>
+        <ol class="passages">
+          {% for hit in group.hits %}
+          <li>
+            <a class="page-link" href="{% url 'minutes:page' group.document.pk hit.page %}?q={{ query|urlencode }}">Page {{ hit.page }}</a>
+            <p class="excerpt">{% excerpt hit.text query %}</p>
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endfor %}
+    {% endif %}
+  {% else %}
+    <p class="empty">
+      Nothing in {% if selected %}{{ selected.name }}{% else %}any meeting{% endif %} is close to “{{ query }}”.
+      Try different words{% if selected %} or <a href="{% url 'minutes:search' %}?q={{ query|urlencode }}">search all meetings</a>{% endif %}.
+    </p>
+  {% endif %}
+{% endif %}
+{% endblock %}

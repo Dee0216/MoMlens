@@ -1,0 +1,14 @@
+{% extends "minutes/base.html" %}
+{% block title %}Delete {{ document.title }} – MoMLens{% endblock %}
+
+{% block content %}
+<h1>Delete this document?</h1>
+<p><strong>{{ document.title }}</strong> in {{ document.meeting.name }}</p>
+<p>The PDF and its entries in the search index will be removed. This can't be undone.</p>
+
+<form class="confirm" method="post">
+  {% csrf_token %}
+  <button type="submit" class="danger">Delete document</button>
+  <a href="{% url 'minutes:library' %}">Keep document</a>
+</form>
+{% endblock %}

@@ -1,0 +1,8 @@
+{# A rendered PDF page. `layout` (optional) adds the highlight boxes over it. #}
+<figure class="sheet"{% if layout %} style="aspect-ratio: {{ layout.ratio }}"{% endif %}>
+  <img src="{% url 'minutes:page_image' document.pk number %}" alt="Page {{ number }} of {{ document.title }}" loading="lazy">
+  {% if layout %}
+    {% for style in layout.passage %}<span class="hl hl-passage" style="{{ style }}"></span>{% endfor %}
+    {% for style in layout.terms %}<span class="hl hl-term" style="{{ style }}"></span>{% endfor %}
+  {% endif %}
+</figure>

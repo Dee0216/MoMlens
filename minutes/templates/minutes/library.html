@@ -1,0 +1,38 @@
+{% extends "minutes/base.html" %}
+{% block title %}Library – MoMLens{% endblock %}
+
+{% block content %}
+<h1>Library</h1>
+
+{% for meeting in meetings %}
+<section class="meeting">
+  <h2>{{ meeting.name }}</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Document</th>
+          <th scope="col" class="num">Pages</th>
+          <th scope="col" class="num">Read with OCR</th>
+          <th scope="col">Uploaded</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for document in meeting.documents.all %}
+        <tr>
+          <td><a href="{% url 'minutes:file' document.pk %}" target="_blank" rel="noopener">{{ document.title }}</a></td>
+          <td class="num">{{ document.page_count }}</td>
+          <td class="num">{{ document.ocr_page_count }}</td>
+          <td>{{ document.uploaded_at|date:"j M Y" }}</td>
+          <td class="actions"><a href="{% url 'minutes:delete' document.pk %}">Delete</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% empty %}
+<p class="empty">No minutes yet. <a href="{% url 'minutes:upload' %}">Upload the first PDF.</a></p>
+{% endfor %}
+{% endblock %}

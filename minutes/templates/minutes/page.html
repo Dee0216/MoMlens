@@ -1,0 +1,19 @@
+{% extends "minutes/base.html" %}
+{% block title %}{{ document.title }}, page {{ number }} – MoMLens{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{% url 'minutes:search' %}{% if query %}?q={{ query|urlencode }}{% endif %}">&larr; {% if query %}Back to results{% else %}Search{% endif %}</a></p>
+<header class="doc-head">
+  <h1>{{ document.title }}</h1>
+  <p class="meta">{{ document.meeting.name }} · page {{ number }} of {{ document.page_count }}</p>
+</header>
+
+<nav class="pager" aria-label="Matching pages">
+  {% if previous %}<a href="{% url 'minutes:page' document.pk previous %}?q={{ query|urlencode }}">&larr; Page {{ previous }}</a>{% else %}<span></span>{% endif %}
+  <a href="{% url 'minutes:file' document.pk %}#page={{ number }}" target="_blank" rel="noopener">Open PDF</a>
+  {% if next %}<a href="{% url 'minutes:page' document.pk next %}?q={{ query|urlencode }}">Page {{ next }} &rarr;</a>{% else %}<span></span>{% endif %}
+</nav>
+
+{% include "minutes/_sheet.html" %}
+{% if query and not layout %}<p class="hint">No passage for “{{ query }}” was found on this page.</p>{% endif %}
+{% endblock %}

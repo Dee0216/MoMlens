@@ -1,0 +1,34 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MoMLens{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'minutes/momlens.css' %}">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <a class="wordmark" href="{% url 'minutes:search' %}">MoMLens</a>
+      {% with current=request.resolver_match.url_name %}
+      <nav aria-label="Main">
+        <a href="{% url 'minutes:search' %}"{% if current == 'search' %} aria-current="page"{% endif %}>Search</a>
+        <a href="{% url 'minutes:upload' %}"{% if current == 'upload' %} aria-current="page"{% endif %}>Upload</a>
+        <a href="{% url 'minutes:library' %}"{% if current == 'library' or current == 'delete' %} aria-current="page"{% endif %}>Library</a>
+      </nav>
+      {% endwith %}
+    </header>
+
+    {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+      <li class="message message-{{ message.level_tag }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    <main>{% block content %}{% endblock %}</main>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
